@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who is in the room: AI for Social Innovation Deployment Workshop</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Interactive map of participants in the AI for Social Innovation Deployment Workshop, Geneva, December 2026, by organization type, issue area and attendance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--panel:#ffffff;--fg:#1c1f24;--muted:#5d6470;--line:#dedbd2;--grid:#cfcac0;--axis:#8f8a80;
+  --t0:#1f5fa8;--t1:#c2700a;--t2:#1f8a5b;--t3:#7a4cc2;--t4:#6b7280;
+  --h0:#2a9fd6;--h1:#d6455d;--h2:#3f9b3a;--h3:#a59f94;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15171b;--panel:#1d2026;--fg:#eceae4;--muted:#a3a8b1;--line:#33373f;--grid:#3d424b;--axis:#7d838d;
+  --t0:#5b9be6;--t1:#e39a3b;--t2:#4cc08a;--t3:#a98be6;--t4:#9aa1ab;
+  --h0:#55b8e8;--h1:#ea7084;--h2:#6cc266;--h3:#8a857c;color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0;max-width:24ch}
+.sub{margin:8px 0 0;color:var(--muted);max-width:70ch}
+.sub b{color:var(--fg);font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls input[type=search],.controls select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);min-width:0}
+.controls input[type=search]{flex:1 1 220px}
+.check{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,310px);gap:20px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.graph{position:relative;min-height:420px;overflow:hidden}
+.graph svg{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+.tip{position:absolute;pointer-events:none;max-width:270px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.35;z-index:2}
+.tip .n{font-weight:600}.tip .l{color:var(--muted)}
+.node{cursor:pointer}
+.lbl{font-size:10px;fill:var(--fg);paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.hublbl{font-size:12px;font-weight:600;fill:var(--fg);paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none}
+.side h2{font-family:var(--serif);font-weight:600;font-size:18px;margin:0 0 4px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+.side h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:0 0 8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.cap{font-size:13px;color:var(--muted);margin:0}
+.members{list-style:none;padding:0;margin:10px 0 0;font-size:13px;max-height:380px;overflow:auto}
+.members li{padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.members li span{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.legend div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.legend strong{color:var(--fg);font-weight:600;margin-right:2px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sq{border-radius:3px}.ring{background:var(--panel);border:2px dashed var(--muted)}.dot{background:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}tbody tr{cursor:pointer}
+.method{font-size:13px;color:var(--muted);max-width:80ch}
+footer{font-size:12px;color:var(--muted)}
+.lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10;padding:20px}
+.lock form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
+.lock h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0}
+.lock p{margin:0;color:var(--muted);font-size:14px}
+.lock input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.lock .err{color:#c0392b;font-size:13px;min-height:1.2em}
+.lock button{background:var(--t0);color:#fff;border-color:var(--t0)}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <form id="lock-form" autocomplete="off">
+    <h2>Participant map</h2>
+    <p>AI for Social Innovation Deployment Workshop, Geneva, December 2026. Enter the password you received from the organizers.</p>
+    <input id="pw" type="password" aria-label="Password" placeholder="Password" required>
+    <button type="submit" id="unlock">Open the map</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1>Who is in the room: AI for Social Innovation Deployment Workshop</h1>
+    <p class="sub">Geneva, 9 to 11 December 2026. <b id="n-total">—</b> participants, <b id="n-in">—</b> in person and <b id="n-vir">—</b> online. Each dot is a person, linked to their type of organization (circles) and the issue area they work on (squares).</p>
+  </header>
+
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search a name, organization or topic" aria-label="Search participants">
+    <select id="f-att" aria-label="Attendance"><option value="">In person and online</option><option value="In-Person">In person only</option><option value="Virtual">Online only</option></select>
+    <select id="f-type" aria-label="Organization type"><option value="">All organization types</option><option>Innovator</option><option>Tech company / frontier lab</option><option>Funder</option><option>Corporate</option><option>Other</option></select>
+    <select id="f-theme" aria-label="Main theme"><option value="">All themes</option><option>Education</option><option>Health</option><option>Nature</option><option>Cross-cutting</option></select>
+    <label class="check"><input id="names" type="checkbox"> Show all names</label>
+    <button id="reset" type="button">Reset</button>
+  </div>
+
+  <div class="main">
+    <div class="card"><div class="graph" id="graph"></div></div>
+    <aside class="card side">
+      <h2>Details</h2>
+      <p class="hint">Click a dot for a person, or a circle or square for a group. Scroll or pinch to zoom, drag to move, click empty space to clear.</p>
+      <div id="d-person" hidden><h3 id="p-name"></h3><dl id="p-dl"></dl></div>
+      <div id="d-hub" hidden><p class="cap">Group</p><h3 id="h-name"></h3><p class="cap"><b id="h-count"></b> participants</p><ul class="members" id="h-list"></ul></div>
+    </aside>
+  </div>
+
+  <div class="legend">
+    <div><strong>Organization type</strong><span><i class="sw" style="background:var(--t0)"></i>Innovator</span><span><i class="sw" style="background:var(--t1)"></i>Tech company / frontier lab</span><span><i class="sw" style="background:var(--t2)"></i>Funder</span><span><i class="sw" style="background:var(--t3)"></i>Corporate</span><span><i class="sw" style="background:var(--t4)"></i>Other</span></div>
+    <div><strong>Attendance</strong><span><i class="sw dot"></i>In person (filled dot)</span><span><i class="sw ring"></i>Online (dashed ring)</span></div>
+    <div><strong>Issue areas by theme</strong><span><i class="sw sq" style="background:var(--h0)"></i>Education</span><span><i class="sw sq" style="background:var(--h1)"></i>Health</span><span><i class="sw sq" style="background:var(--h2)"></i>Nature</span><span><i class="sw sq" style="background:var(--h3)"></i>Cross-cutting</span></div>
+  </div>
+
+  <details>
+    <summary>Participant list (follows the filters above)</summary>
+    <div class="tw"><table><thead><tr><th>Name</th><th>Organization</th><th>Attending</th><th>Type</th><th>Personal focus</th><th>Issue area</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+  <details>
+    <summary>How the mapping was made</summary>
+    <div class="method">
+      <p>Source: the workshop participant list of 5 December 2026 (73 rows, one duplicate removed). Organization types follow five groups: innovator, tech company or frontier lab, funder, corporate and other (academia, networks, Forum communities, host side).</p>
+      <p>Each person has one main theme (Education, Health, Nature or Cross-cutting) and one of thirteen issue areas, each with at least two people. Personal focus describes what the individual works on, which can differ from their organization's type. Research drew on the Schwab Foundation community mapping, the workshop programme, Foundation reports and public web sources. For about ten people the focus is inferred from title and organization only.</p>
+    </div>
+  </details>
+  <footer>Schwab Foundation for Social Entrepreneurship · Global Coalition on AI &amp; Social Innovation · Data as of 8 December 2026</footer>
+</div>
+
+<script src="data.enc.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+function start(DATA){
+const TYPES=['Innovator','Tech company / frontier lab','Funder','Corporate','Other'];
+const THEMES=['Education','Health','Nature','Cross-cutting'];
+const CATS=[['Education','Schools & learning systems'],['Education','Youth skills & employment'],['Health','Health care access'],['Health','Digital health & health information'],['Nature','Land, forests & supply chains'],['Nature','Clean energy & climate finance'],['Cross-cutting','Economic inclusion & livelihoods'],['Cross-cutting','Rights, safety & social protection'],['Cross-cutting','Digital inclusion & platforms'],['Cross-cutting','Responsible AI & governance'],['Cross-cutting','AI & tech capacity for the sector'],['Cross-cutting','Impact capital & measurement'],['Cross-cutting','Social economy ecosystems & research']];
+const tColor=t=>`var(--t${Math.max(0,TYPES.indexOf(t))})`;
+const hColor=th=>`var(--h${Math.max(0,THEMES.indexOf(th))})`;
+const S={q:'',att:'',type:'',theme:'',names:false,sel:null};
+const $=id=>document.getElementById(id);
+
+$('n-total').textContent=DATA.length;
+$('n-in').textContent=DATA.filter(r=>r.attendance==='In-Person').length;
+$('n-vir').textContent=DATA.filter(r=>r.attendance==='Virtual').length;
+
+const match=r=>{
+  if(S.att&&r.attendance!==S.att)return false;
+  if(S.type&&r.org_type!==S.type)return false;
+  if(S.theme&&r.theme!==S.theme)return false;
+  if(S.q){const s=[r.name,r.organization,r.personal_focus,r.issue_area,r.title].join(' ').toLowerCase();if(!s.includes(S.q))return false;}
+  return true;};
+
+const el=$('graph');
+const svg=d3.select(el).append('svg').attr('role','img').attr('aria-label','Network of workshop participants, each linked to their organization type and main issue area. Filled dots attend in person; dashed rings attend online.');
+const g=svg.append('g');
+const tip=d3.select(el).append('div').attr('class','tip').attr('hidden','');
+const zoom=d3.zoom().scaleExtent([0.5,4]).on('zoom',e=>g.attr('transform',e.transform));
+svg.call(zoom).on('dblclick.zoom',null);
+svg.on('click',e=>{if(e.target===svg.node())select(null);});
+let M=null,lastW=0;
+
+function wrap(text,max){if(text.length<=max)return[text];const out=[''];text.split(' ').forEach(w=>{const c=out[out.length-1];if((c+' '+w).trim().length>max&&c)out.push(w);else out[out.length-1]=(c+' '+w).trim();});return out;}
+
+function layout(){
+  const W=Math.max(300,Math.floor(el.clientWidth)),H=W<560?520:Math.min(760,Math.round(W*0.66)),narrow=W<560;
+  lastW=W;const cx=W/2,cy=H/2,rxC=W/2-(narrow?60:120),ryC=H/2-40,rxT=W*0.17,ryT=H*0.17;
+  const nodes=[],links=[],byId=new Map();
+  CATS.forEach(([th,c],i)=>{const a=-Math.PI/2+(i+0.5)*2*Math.PI/CATS.length;const n={id:'c:'+c,kind:'cat',label:c,theme:th,fx:cx+rxC*Math.cos(a),fy:cy+ryC*Math.sin(a),ang:a};nodes.push(n);byId.set(n.id,n);});
+  TYPES.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/TYPES.length;const n={id:'t:'+t,kind:'type',label:t,fx:cx+rxT*Math.cos(a),fy:cy+ryT*Math.sin(a)};nodes.push(n);byId.set(n.id,n);});
+  DATA.forEach(r=>{const a=byId.get('t:'+r.org_type),b=byId.get('c:'+r.issue_area);const n={id:r.id,kind:'p',row:r,x:((a?a.fx:cx)+(b?b.fx:cx))/2+(Math.random()-.5)*20,y:((a?a.fy:cy)+(b?b.fy:cy))/2+(Math.random()-.5)*20};nodes.push(n);byId.set(n.id,n);if(a)links.push({source:n.id,target:a.id,kind:'type'});if(b)links.push({source:n.id,target:b.id,kind:'cat'});});
+  d3.group(DATA,r=>r.organization).forEach(list=>{for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)links.push({source:list[i].id,target:list[j].id,kind:'org'});});
+  const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.kind==='org'?14:40).strength(l=>l.kind==='org'?0.6:0.12)).force('charge',d3.forceManyBody().strength(d=>d.kind==='p'?-22:-60)).force('collide',d3.forceCollide(d=>d.kind==='p'?8:d.kind==='type'?22:14)).stop();
+  for(let i=0;i<320;i++)sim.tick();
+  nodes.forEach(n=>{if(n.kind!=='p'){n.x=n.fx;n.y=n.fy;}});
+  svg.call(zoom.transform,d3.zoomIdentity);g.selectAll('*').remove();
+  const linkSel=g.append('g').selectAll('line').data(links).join('line').attr('x1',l=>l.source.x).attr('y1',l=>l.source.y).attr('x2',l=>l.target.x).attr('y2',l=>l.target.y)
+    .style('stroke',l=>l.kind==='org'?'var(--axis)':'var(--grid)').style('stroke-width',l=>l.kind==='org'?1.5:1).style('stroke-dasharray',l=>l.kind==='org'?'3 2':null);
+  const hubs=nodes.filter(n=>n.kind!=='p');
+  const hubSel=g.append('g').selectAll('g').data(hubs).join('g').attr('class','node').attr('transform',n=>`translate(${n.x},${n.y})`);
+  hubSel.filter(n=>n.kind==='type').append('circle').attr('r',15).style('fill',n=>tColor(n.label)).style('stroke','var(--panel)').style('stroke-width',2);
+  hubSel.filter(n=>n.kind==='cat').append('rect').attr('x',-9).attr('y',-9).attr('width',18).attr('height',18).attr('rx',3).style('fill',n=>hColor(n.theme)).style('stroke','var(--panel)').style('stroke-width',2);
+  hubSel.each(function(n){const t=d3.select(this).append('text').attr('class','hublbl');let anchor='middle',dx=0,dy=30;
+    if(n.kind==='cat'){const c=Math.cos(n.ang);anchor=c>0.25?'start':c<-0.25?'end':'middle';dx=c>0.25?14:c<-0.25?-14:0;dy=anchor==='middle'?(Math.sin(n.ang)<0?-16:24):4;}
+    const lines=wrap(n.label,narrow?14:18);const y0=anchor==='middle'&&dy<0?dy-(lines.length-1)*13:dy-(anchor==='middle'?0:(lines.length-1)*6.5);
+    t.attr('text-anchor',anchor).selectAll('tspan').data(lines).join('tspan').attr('x',dx).attr('y',(d,i)=>y0+i*13).text(d=>d);});
+  const people=nodes.filter(n=>n.kind==='p');
+  const pSel=g.append('g').selectAll('g').data(people).join('g').attr('class','node').attr('transform',n=>`translate(${n.x},${n.y})`);
+  pSel.append('circle').attr('r',6).style('fill',n=>n.row.attendance==='Virtual'?'var(--panel)':tColor(n.row.org_type)).style('stroke',n=>tColor(n.row.org_type)).style('stroke-width',n=>n.row.attendance==='Virtual'?2:1).style('stroke-dasharray',n=>n.row.attendance==='Virtual'?'2 1.5':null);
+  const pLabel=pSel.append('text').attr('class','lbl').attr('x',9).attr('y',3).text(n=>n.row.name);
+  const show=(e,n)=>{tip.selectAll('*').remove();
+    if(n.kind==='p'){tip.append('div').attr('class','n').text(n.row.name);tip.append('div').attr('class','l').text(n.row.organization);tip.append('div').attr('class','l').text(n.row.org_type+' → '+n.row.personal_focus);tip.append('div').attr('class','l').text(n.row.issue_area+' · '+(n.row.attendance==='Virtual'?'Online':'In person'));}
+    else{const c=people.filter(p=>n.kind==='type'?p.row.org_type===n.label:p.row.issue_area===n.label).length;tip.append('div').attr('class','n').text(n.label);tip.append('div').attr('class','l').text((n.kind==='type'?'Organization type':'Issue area · '+n.theme)+' · '+c+' participants');}
+    const [px,py]=d3.pointer(e,el);tip.attr('hidden',null);const tw=tip.node().offsetWidth,th=tip.node().offsetHeight;
+    tip.style('left',Math.max(4,Math.min(el.clientWidth-tw-4,px+12))+'px').style('top',Math.max(4,py+14+th>el.clientHeight?py-th-10:py+14)+'px');};
+  const hide=()=>tip.attr('hidden','');
+  pSel.on('pointerenter',show).on('pointermove',show).on('pointerleave',hide).on('click',(e,n)=>{e.stopPropagation();select({kind:'p',id:n.id});});
+  hubSel.on('pointerenter',show).on('pointermove',show).on('pointerleave',hide).on('click',(e,n)=>{e.stopPropagation();select({kind:'hub',hub:n.id});});
+  const bb=g.node().getBBox(),pad=10;svg.attr('viewBox',`${bb.x-pad} ${bb.y-pad} ${bb.width+2*pad} ${bb.height+2*pad}`);
+  M={links,byId,linkSel,hubSel,pSel,pLabel};
+}
+
+function restyle(){
+  if(!M)return;const ok=new Set(DATA.filter(match).map(r=>r.id));let focus=null;const sel=S.sel;
+  if(sel&&sel.kind==='p'){focus=new Set([sel.id]);M.links.forEach(l=>{if(l.source.id===sel.id)focus.add(l.target.id);if(l.target.id===sel.id)focus.add(l.source.id);});}
+  else if(sel&&sel.kind==='hub'){focus=new Set([sel.hub]);M.links.forEach(l=>{if(l.target.id===sel.hub)focus.add(l.source.id);});}
+  M.pSel.style('opacity',n=>!ok.has(n.id)?0.08:focus&&!focus.has(n.id)?0.15:1);
+  M.pSel.select('circle').attr('r',n=>sel&&sel.kind==='p'&&sel.id===n.id?9:6);
+  M.pLabel.style('display',n=>ok.has(n.id)&&(S.names||(focus&&focus.has(n.id))||S.q)?null:'none');
+  M.hubSel.style('opacity',n=>{const has=M.links.some(l=>l.target.id===n.id&&ok.has(l.source.id));if(!has)return 0.25;return focus&&!focus.has(n.id)?0.3:1;});
+  M.linkSel.style('opacity',l=>{const good=ok.has(l.source.id)&&(l.kind!=='org'||ok.has(l.target.id));if(!good)return 0.04;if(focus)return focus.has(l.source.id)&&focus.has(l.target.id)?0.9:0.06;return l.kind==='org'?0.7:0.45;});
+}
+
+const FIELDS=[['organization','Organization'],['title','Title'],['attendance','Attending'],['org_type','Type'],['personal_focus','Personal focus'],['theme','Main theme'],['issue_area','Issue area'],['theme_table','Theme table'],['workshop_role','Workshop role'],['schwab_link','Schwab / Forum link'],['base','Based in'],['focus_detail','About']];
+function details(){
+  const sel=S.sel;$('d-person').hidden=!(sel&&sel.kind==='p');$('d-hub').hidden=!(sel&&sel.kind==='hub');
+  if(sel&&sel.kind==='p'){const r=DATA.find(x=>x.id===sel.id);if(!r)return;$('p-name').textContent=r.name;const dl=$('p-dl');dl.replaceChildren();
+    FIELDS.forEach(([f,lab])=>{if(!r[f])return;const dt=document.createElement('dt');dt.textContent=lab;const dd=document.createElement('dd');dd.textContent=r[f]==='Virtual'?'Online':r[f]==='In-Person'?'In person':r[f];dl.append(dt,dd);});}
+  if(sel&&sel.kind==='hub'){const kind=sel.hub[0],label=sel.hub.slice(2);$('h-name').textContent=label;
+    const list=DATA.filter(r=>kind==='t'?r.org_type===label:r.issue_area===label).sort((a,b)=>a.name.localeCompare(b.name));$('h-count').textContent=list.length;
+    const ul=$('h-list');ul.replaceChildren();list.forEach(r=>{const li=document.createElement('li');li.textContent=r.name+' ';const s=document.createElement('span');s.textContent='· '+r.organization+(r.attendance==='Virtual'?' · online':' · in person');li.appendChild(s);li.addEventListener('click',()=>select({kind:'p',id:r.id}));ul.appendChild(li);});}
+}
+function table(){const tb=$('rows');tb.replaceChildren();DATA.filter(match).sort((a,b)=>a.name.localeCompare(b.name)).forEach(r=>{const tr=document.createElement('tr');['name','organization','attendance','org_type','personal_focus','issue_area'].forEach(f=>{const td=document.createElement('td');td.textContent=f==='attendance'?(r[f]==='Virtual'?'Online':'In person'):(r[f]||'');tr.appendChild(td);});tr.addEventListener('click',()=>{select({kind:'p',id:r.id});window.scrollTo({top:0,behavior:'smooth'});});tb.appendChild(tr);});}
+function select(sel){S.sel=sel;restyle();details();}
+function refresh(){restyle();table();}
+
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();refresh();});
+$('f-att').addEventListener('change',e=>{S.att=e.target.value;refresh();});
+$('f-type').addEventListener('change',e=>{S.type=e.target.value;refresh();});
+$('f-theme').addEventListener('change',e=>{S.theme=e.target.value;refresh();});
+$('names').addEventListener('change',e=>{S.names=e.target.checked;restyle();});
+$('reset').addEventListener('click',()=>{Object.assign(S,{q:'',att:'',type:'',theme:'',names:false});$('q').value='';['f-att','f-type','f-theme'].forEach(id=>$(id).value='');$('names').checked=false;select(null);table();});
+
+layout();refresh();
+let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{if(Math.abs(el.clientWidth-lastW)>40){layout();restyle();}},200);}).observe(el);
+}
+(function(){
+  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function decrypt(pw){
+    const E=window.ENCRYPTED;
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.iv)},key,b64(E.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  const form=document.getElementById('lock-form'),err=document.getElementById('err'),btn=document.getElementById('unlock');
+  if(!window.crypto||!crypto.subtle){err.textContent='This browser cannot open the map. Please use an up-to-date browser over https.';btn.disabled=true;}
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();err.textContent='';btn.disabled=true;btn.textContent='Opening…';
+    try{
+      const data=await decrypt(document.getElementById('pw').value);
+      document.getElementById('lock').remove();document.getElementById('app').hidden=false;
+      start(data);
+    }catch(x){err.textContent='That password did not work. Please try again.';btn.disabled=false;btn.textContent='Open the map';}
+  });
+  document.getElementById('pw').focus();
+})();
+</script>
+</body>
+</html>
