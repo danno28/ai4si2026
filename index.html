@@ -70,6 +70,43 @@ footer{font-size:12px;color:var(--muted)}
 .lock input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .lock .err{color:#c0392b;font-size:13px;min-height:1.2em}
 .lock button{background:var(--t0);color:#fff;border-color:var(--t0)}
+.zoombar{position:absolute;top:0;right:0;display:flex;flex-direction:column;gap:6px;z-index:1}
+.zoombar button{width:36px;height:36px;padding:0;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.closebtn,.mhint{display:none}
+/* Phones and small tablets */
+@media (max-width:900px){
+  .side{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:min(60vh,520px);overflow:auto;border-radius:16px 16px 0 0;border-bottom:0;
+    padding:10px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .25s ease;visibility:hidden}
+  .side.open{transform:none;visibility:visible}
+  .side::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+  .side>h2,.side>.hint{display:none}
+  .closebtn{display:block;position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:36px;height:36px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+  .members{max-height:none}
+  .mhint{display:block;margin:0}
+}
+@media (max-width:640px){
+  html,body{font-size:15px}
+  .wrap{padding:20px 16px 40px;gap:16px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;gap:8px}
+  .controls input[type=search],#f-type{grid-column:1/-1}
+  .controls input[type=search],.controls select,.lock input{font-size:16px;padding:9px 10px}
+  .controls select{width:100%}
+  .check{font-size:14px;min-height:40px}
+  button{min-height:40px}
+  .card{padding:10px}
+  .graph{min-height:0}
+  .legend{gap:12px;flex-direction:column}
+  .tw{overflow:visible}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--panel)}
+  td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em 1fr;gap:8px}
+  td::before{content:attr(data-label);color:var(--muted)}
+  td:first-child{font-weight:600;display:block;font-size:14px;padding-bottom:4px}
+  td:first-child::before{content:none}
+  .lock form{padding:22px}
+}
+@media (pointer:coarse){.graph svg{cursor:default}}
 </style>
 </head>
 <body>
@@ -97,9 +134,12 @@ footer{font-size:12px;color:var(--muted)}
     <button id="reset" type="button">Reset</button>
   </div>
 
+  <p class="hint mhint">Tap a dot for a person, or a circle or square for a group. Pinch with two fingers or use + and − to zoom.</p>
+
   <div class="main">
-    <div class="card"><div class="graph" id="graph"></div></div>
-    <aside class="card side">
+    <div class="card"><div class="graph" id="graph"><div class="zoombar"><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-out" aria-label="Zoom out">−</button><button type="button" id="z-fit" aria-label="Fit the whole map">⤢</button></div></div></div>
+    <aside class="card side" id="side" aria-label="Details">
+      <button type="button" class="closebtn" id="close" aria-label="Close details">×</button>
       <h2>Details</h2>
       <p class="hint">Click a dot for a person, or a circle or square for a group. Scroll or pinch to zoom, drag to move, click empty space to clear.</p>
       <div id="d-person" hidden><h3 id="p-name"></h3><dl id="p-dl"></dl></div>
@@ -154,18 +194,33 @@ const el=$('graph');
 const svg=d3.select(el).append('svg').attr('role','img').attr('aria-label','Network of workshop participants, each linked to their organization type and main issue area. Filled dots attend in person; dashed rings attend online.');
 const g=svg.append('g');
 const tip=d3.select(el).append('div').attr('class','tip').attr('hidden','');
-const zoom=d3.zoom().scaleExtent([0.5,4]).on('zoom',e=>g.attr('transform',e.transform));
-svg.call(zoom).on('dblclick.zoom',null);
+// Touch: one finger scrolls the page until the map is zoomed in; two fingers pinch/pan the map.
+const coarse=window.matchMedia('(pointer:coarse)').matches;let zk=1;
+const setTouch=()=>svg.style('touch-action',coarse?(zk>1.01?'none':'pan-y'):'none');
+const zoom=d3.zoom().scaleExtent([0.5,4])
+  .filter(e=>{if(e.type==='touchstart')return e.touches.length>1||zk>1.01;if(coarse&&e.type==='wheel')return e.ctrlKey;return(!e.ctrlKey||e.type==='wheel')&&!e.button;})
+  .on('zoom',e=>{g.attr('transform',e.transform);zk=e.transform.k;setTouch();});
+svg.call(zoom).on('dblclick.zoom',null);setTouch();
+$('z-in').addEventListener('click',()=>svg.transition().duration(250).call(zoom.scaleBy,1.5));
+$('z-out').addEventListener('click',()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.5));
+$('z-fit').addEventListener('click',()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity));
+$('close').addEventListener('click',()=>select(null));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel)select(null);});
 svg.on('click',e=>{if(e.target===svg.node())select(null);});
 let M=null,lastW=0;
 
 function wrap(text,max){if(text.length<=max)return[text];const out=[''];text.split(' ').forEach(w=>{const c=out[out.length-1];if((c+' '+w).trim().length>max&&c)out.push(w);else out[out.length-1]=(c+' '+w).trim();});return out;}
 
 function layout(){
-  const W=Math.max(300,Math.floor(el.clientWidth)),H=W<560?520:Math.min(760,Math.round(W*0.66)),narrow=W<560;
-  lastW=W;const cx=W/2,cy=H/2,rxC=W/2-(narrow?60:120),ryC=H/2-40,rxT=W*0.17,ryT=H*0.17;
+  const W=Math.max(300,Math.floor(el.clientWidth)),narrow=W<560,H=narrow?Math.round(W*1.8):Math.min(760,Math.round(W*0.66));
+  lastW=W;const cx=W/2,cy=H/2,rxC=W/2-(narrow?70:120),ryC=H/2-40,rxT=W*(narrow?0.2:0.17),ryT=H*0.17;
+  // On tall (phone) layouts space the issue areas evenly along the ellipse, so labels at the top and bottom do not collide.
+  const angs=CATS.map((_,i)=>-Math.PI/2+(i+0.5)*2*Math.PI/CATS.length);
+  if(narrow){const N=720,acc=[0];let px=rxC*Math.cos(-Math.PI/2),py=ryC*Math.sin(-Math.PI/2);
+    for(let k=1;k<=N;k++){const t=-Math.PI/2+k*2*Math.PI/N,x=rxC*Math.cos(t),y=ryC*Math.sin(t);acc.push(acc[k-1]+Math.hypot(x-px,y-py));px=x;py=y;}
+    const L=acc[N];let k=0;CATS.forEach((_,i)=>{const s=(i+0.5)*L/CATS.length;while(acc[k]<s)k++;angs[i]=-Math.PI/2+k*2*Math.PI/N;});}
   const nodes=[],links=[],byId=new Map();
-  CATS.forEach(([th,c],i)=>{const a=-Math.PI/2+(i+0.5)*2*Math.PI/CATS.length;const n={id:'c:'+c,kind:'cat',label:c,theme:th,fx:cx+rxC*Math.cos(a),fy:cy+ryC*Math.sin(a),ang:a};nodes.push(n);byId.set(n.id,n);});
+  CATS.forEach(([th,c],i)=>{const a=angs[i];const n={id:'c:'+c,kind:'cat',label:c,theme:th,fx:cx+rxC*Math.cos(a),fy:cy+ryC*Math.sin(a),ang:a};nodes.push(n);byId.set(n.id,n);});
   TYPES.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/TYPES.length;const n={id:'t:'+t,kind:'type',label:t,fx:cx+rxT*Math.cos(a),fy:cy+ryT*Math.sin(a)};nodes.push(n);byId.set(n.id,n);});
   DATA.forEach(r=>{const a=byId.get('t:'+r.org_type),b=byId.get('c:'+r.issue_area);const n={id:r.id,kind:'p',row:r,x:((a?a.fx:cx)+(b?b.fx:cx))/2+(Math.random()-.5)*20,y:((a?a.fy:cy)+(b?b.fy:cy))/2+(Math.random()-.5)*20};nodes.push(n);byId.set(n.id,n);if(a)links.push({source:n.id,target:a.id,kind:'type'});if(b)links.push({source:n.id,target:b.id,kind:'cat'});});
   d3.group(DATA,r=>r.organization).forEach(list=>{for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)links.push({source:list[i].id,target:list[j].id,kind:'org'});});
@@ -181,13 +236,14 @@ function layout(){
   hubSel.filter(n=>n.kind==='cat').append('rect').attr('x',-9).attr('y',-9).attr('width',18).attr('height',18).attr('rx',3).style('fill',n=>hColor(n.theme)).style('stroke','var(--panel)').style('stroke-width',2);
   hubSel.each(function(n){const t=d3.select(this).append('text').attr('class','hublbl');let anchor='middle',dx=0,dy=30;
     if(n.kind==='cat'){const c=Math.cos(n.ang);anchor=c>0.25?'start':c<-0.25?'end':'middle';dx=c>0.25?14:c<-0.25?-14:0;dy=anchor==='middle'?(Math.sin(n.ang)<0?-16:24):4;}
-    const lines=wrap(n.label,narrow?14:18);const y0=anchor==='middle'&&dy<0?dy-(lines.length-1)*13:dy-(anchor==='middle'?0:(lines.length-1)*6.5);
+    const lines=wrap(n.label,narrow?12:18);const y0=anchor==='middle'&&dy<0?dy-(lines.length-1)*13:dy-(anchor==='middle'?0:(lines.length-1)*6.5);
     t.attr('text-anchor',anchor).selectAll('tspan').data(lines).join('tspan').attr('x',dx).attr('y',(d,i)=>y0+i*13).text(d=>d);});
   const people=nodes.filter(n=>n.kind==='p');
   const pSel=g.append('g').selectAll('g').data(people).join('g').attr('class','node').attr('transform',n=>`translate(${n.x},${n.y})`);
-  pSel.append('circle').attr('r',6).style('fill',n=>n.row.attendance==='Virtual'?'var(--panel)':tColor(n.row.org_type)).style('stroke',n=>tColor(n.row.org_type)).style('stroke-width',n=>n.row.attendance==='Virtual'?2:1).style('stroke-dasharray',n=>n.row.attendance==='Virtual'?'2 1.5':null);
+  pSel.append('circle').attr('class','hit').attr('r',12).style('fill','transparent');
+  pSel.append('circle').attr('class','dotc').attr('r',6).style('fill',n=>n.row.attendance==='Virtual'?'var(--panel)':tColor(n.row.org_type)).style('stroke',n=>tColor(n.row.org_type)).style('stroke-width',n=>n.row.attendance==='Virtual'?2:1).style('stroke-dasharray',n=>n.row.attendance==='Virtual'?'2 1.5':null);
   const pLabel=pSel.append('text').attr('class','lbl').attr('x',9).attr('y',3).text(n=>n.row.name);
-  const show=(e,n)=>{tip.selectAll('*').remove();
+  const show=(e,n)=>{if(e.pointerType==='touch'||coarse)return;tip.selectAll('*').remove();
     if(n.kind==='p'){tip.append('div').attr('class','n').text(n.row.name);tip.append('div').attr('class','l').text(n.row.organization);tip.append('div').attr('class','l').text(n.row.org_type+' → '+n.row.personal_focus);tip.append('div').attr('class','l').text(n.row.issue_area+' · '+(n.row.attendance==='Virtual'?'Online':'In person'));}
     else{const c=people.filter(p=>n.kind==='type'?p.row.org_type===n.label:p.row.issue_area===n.label).length;tip.append('div').attr('class','n').text(n.label);tip.append('div').attr('class','l').text((n.kind==='type'?'Organization type':'Issue area · '+n.theme)+' · '+c+' participants');}
     const [px,py]=d3.pointer(e,el);tip.attr('hidden',null);const tw=tip.node().offsetWidth,th=tip.node().offsetHeight;
@@ -204,7 +260,7 @@ function restyle(){
   if(sel&&sel.kind==='p'){focus=new Set([sel.id]);M.links.forEach(l=>{if(l.source.id===sel.id)focus.add(l.target.id);if(l.target.id===sel.id)focus.add(l.source.id);});}
   else if(sel&&sel.kind==='hub'){focus=new Set([sel.hub]);M.links.forEach(l=>{if(l.target.id===sel.hub)focus.add(l.source.id);});}
   M.pSel.style('opacity',n=>!ok.has(n.id)?0.08:focus&&!focus.has(n.id)?0.15:1);
-  M.pSel.select('circle').attr('r',n=>sel&&sel.kind==='p'&&sel.id===n.id?9:6);
+  M.pSel.select('circle.dotc').attr('r',n=>sel&&sel.kind==='p'&&sel.id===n.id?9:6);
   M.pLabel.style('display',n=>ok.has(n.id)&&(S.names||(focus&&focus.has(n.id))||S.q)?null:'none');
   M.hubSel.style('opacity',n=>{const has=M.links.some(l=>l.target.id===n.id&&ok.has(l.source.id));if(!has)return 0.25;return focus&&!focus.has(n.id)?0.3:1;});
   M.linkSel.style('opacity',l=>{const good=ok.has(l.source.id)&&(l.kind!=='org'||ok.has(l.target.id));if(!good)return 0.04;if(focus)return focus.has(l.source.id)&&focus.has(l.target.id)?0.9:0.06;return l.kind==='org'?0.7:0.45;});
@@ -212,14 +268,14 @@ function restyle(){
 
 const FIELDS=[['organization','Organization'],['title','Title'],['attendance','Attending'],['org_type','Type'],['personal_focus','Personal focus'],['theme','Main theme'],['issue_area','Issue area'],['theme_table','Theme table'],['workshop_role','Workshop role'],['schwab_link','Schwab / Forum link'],['base','Based in'],['focus_detail','About']];
 function details(){
-  const sel=S.sel;$('d-person').hidden=!(sel&&sel.kind==='p');$('d-hub').hidden=!(sel&&sel.kind==='hub');
+  const sel=S.sel;$('side').classList.toggle('open',!!sel);$('side').scrollTop=0;$('d-person').hidden=!(sel&&sel.kind==='p');$('d-hub').hidden=!(sel&&sel.kind==='hub');
   if(sel&&sel.kind==='p'){const r=DATA.find(x=>x.id===sel.id);if(!r)return;$('p-name').textContent=r.name;const dl=$('p-dl');dl.replaceChildren();
     FIELDS.forEach(([f,lab])=>{if(!r[f])return;const dt=document.createElement('dt');dt.textContent=lab;const dd=document.createElement('dd');dd.textContent=r[f]==='Virtual'?'Online':r[f]==='In-Person'?'In person':r[f];dl.append(dt,dd);});}
   if(sel&&sel.kind==='hub'){const kind=sel.hub[0],label=sel.hub.slice(2);$('h-name').textContent=label;
     const list=DATA.filter(r=>kind==='t'?r.org_type===label:r.issue_area===label).sort((a,b)=>a.name.localeCompare(b.name));$('h-count').textContent=list.length;
     const ul=$('h-list');ul.replaceChildren();list.forEach(r=>{const li=document.createElement('li');li.textContent=r.name+' ';const s=document.createElement('span');s.textContent='· '+r.organization+(r.attendance==='Virtual'?' · online':' · in person');li.appendChild(s);li.addEventListener('click',()=>select({kind:'p',id:r.id}));ul.appendChild(li);});}
 }
-function table(){const tb=$('rows');tb.replaceChildren();DATA.filter(match).sort((a,b)=>a.name.localeCompare(b.name)).forEach(r=>{const tr=document.createElement('tr');['name','organization','attendance','org_type','personal_focus','issue_area'].forEach(f=>{const td=document.createElement('td');td.textContent=f==='attendance'?(r[f]==='Virtual'?'Online':'In person'):(r[f]||'');tr.appendChild(td);});tr.addEventListener('click',()=>{select({kind:'p',id:r.id});window.scrollTo({top:0,behavior:'smooth'});});tb.appendChild(tr);});}
+function table(){const tb=$('rows');tb.replaceChildren();DATA.filter(match).sort((a,b)=>a.name.localeCompare(b.name)).forEach(r=>{const tr=document.createElement('tr');[['name','Name'],['organization','Organization'],['attendance','Attending'],['org_type','Type'],['personal_focus','Personal focus'],['issue_area','Issue area']].forEach(([f,lab])=>{const td=document.createElement('td');td.dataset.label=lab;td.textContent=f==='attendance'?(r[f]==='Virtual'?'Online':'In person'):(r[f]||'');tr.appendChild(td);});tr.addEventListener('click',()=>{select({kind:'p',id:r.id});el.scrollIntoView({behavior:'smooth',block:'start'});});tb.appendChild(tr);});}
 function select(sel){S.sel=sel;restyle();details();}
 function refresh(){restyle();table();}
 
