@@ -1,30 +1,47 @@
-# AI4SI Deployment Workshop – Participant Map (password protected)
+# AI4SI 2026 – Participant Map
 
-Interactive knowledge graph of participants in the AI for Social Innovation Deployment Workshop (Geneva, 9–11 December 2026).
+Interactive knowledge graph of the participants in the **AI for Social Innovation Deployment Workshop** (Geneva, 9–11 December 2026). It shows who is in the room by organization type, issue area and attendance.
 
-The participant data is **encrypted** (AES-256-GCM, key derived from the password with PBKDF2-SHA256, 600,000 iterations). The page asks for the password and decrypts the data in the visitor's browser. Without the password, the repository and the live site contain no readable participant information.
+**Live site:** https://danno28.github.io/ai4si2026/ (available once GitHub Pages is switched on)
 
-## Files in the repository
-- `index.html` – the page and the password screen.
-- `data.enc.js` – the encrypted participant data.
-- `encrypt.py` – re-encrypts updated data (see below).
-- `.gitignore` – keeps the unencrypted source file out of the repository.
+## How the protection works
+The participant data is **encrypted** (AES-256-GCM; the key comes from the password via PBKDF2-SHA256 with 600,000 iterations). The page asks for the password and decrypts the data in the visitor's browser. Without the password, neither this repository nor the live site contains readable participant information.
 
 **Never commit the password or the unencrypted participant file.**
 
+## Files
+| File | Purpose |
+|---|---|
+| `index.html` | The page: password screen and the interactive map (D3 v7 from cdnjs, fonts from Google Fonts). |
+| `data.enc.js` | The encrypted participant data. |
+| `encrypt.py` | Re-encrypts updated data into `data.enc.js`. |
+| `robots.txt` | Asks search engines not to crawl the site (the page also carries `noindex`). |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
+| `.gitignore` | Keeps the unencrypted source file (`participants.json`, `not-for-github/`) out of the repository. |
+
+The unencrypted `participants.json` is kept **outside** this repository, in a `not-for-github/` folder next to the repository folder.
+
 ## Publish with GitHub Pages
-1. Upload `index.html`, `data.enc.js`, `encrypt.py`, `.gitignore` and this README to the root of a repository (or a `/docs` folder).
-2. Settings → Pages → Build and deployment → Deploy from a branch → `main` and `/ (root)` (or `/docs`) → Save.
-3. The site is live at `https://<your-username>.github.io/<repository-name>/` after a minute or two.
-4. Share the link and the password through separate channels.
+1. Settings → Pages → Build and deployment → *Deploy from a branch* → `main` / `/ (root)` → Save.
+2. After a minute or two the site is live at https://danno28.github.io/ai4si2026/.
+3. Share the link and the password through **separate** channels.
+
+Note: GitHub Pages from a **private** repository needs a paid GitHub plan (Pro, Team or Enterprise). On a free plan the repository has to be public; that is safe for the participant data because it is only stored encrypted.
 
 ## Update the data or change the password
-1. Edit the unencrypted `participants.json` (kept outside the repository).
-2. Run `pip install cryptography`, then `python encrypt.py path/to/participants.json`.
-3. Enter the password twice (a new password here changes it for everyone).
-4. Commit the new `data.enc.js`.
+1. Edit `../not-for-github/participants.json`.
+2. Install the dependency once: `pip install cryptography`.
+3. From this folder, run `python encrypt.py ../not-for-github/participants.json`.
+4. Enter the password twice. A new password changes it for everyone.
+5. Commit and push the new `data.enc.js`. Pages redeploys automatically.
+
+## Preview locally
+```bash
+python3 -m http.server 8000
+```
+Then open http://localhost:8000.
 
 ## What the protection does and does not do
 - It keeps the participant list unreadable to anyone without the password, including search engines and people browsing the repository.
-- Anyone with the password can see and copy everything, and a shared password cannot be withdrawn from one person. Change it (step "Update") if it leaks.
-- A short or guessable password can be broken offline by a determined attacker. For anything more sensitive than a workshop participant list, use a hosting service with real sign-in (for example Cloudflare Access, or GitHub Enterprise private Pages).
+- Anyone with the password can see and copy everything, and a shared password cannot be withdrawn from one person. Change it (see above) if it leaks.
+- A short or guessable password can be broken offline by a determined attacker. For anything more sensitive than a workshop participant list, use hosting with real sign-in (for example Cloudflare Access).

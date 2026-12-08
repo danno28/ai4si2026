@@ -1,0 +1,7 @@
+not-for-github/
+participants.json
+*.public.json
+
+# OS and editor clutter
+.DS_Store
+__pycache__/
