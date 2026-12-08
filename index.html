@@ -12,14 +12,14 @@
 <style>
 :root{
   --bg:#f7f6f2;--panel:#ffffff;--fg:#1c1f24;--muted:#5d6470;--line:#dedbd2;--grid:#cfcac0;--axis:#8f8a80;
-  --t0:#1f5fa8;--t1:#c2700a;--t2:#1f8a5b;--t3:#7a4cc2;--t4:#6b7280;
+  --t0:#1f5fa8;--t1:#c2700a;--t2:#1f8a5b;--t3:#7a4cc2;--t4:#6b7280;--t5:#0e8c92;--t6:#b8418a;
   --h0:#2a9fd6;--h1:#d6455d;--h2:#3f9b3a;--h3:#a59f94;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#15171b;--panel:#1d2026;--fg:#eceae4;--muted:#a3a8b1;--line:#33373f;--grid:#3d424b;--axis:#7d838d;
-  --t0:#5b9be6;--t1:#e39a3b;--t2:#4cc08a;--t3:#a98be6;--t4:#9aa1ab;
+  --t0:#5b9be6;--t1:#e39a3b;--t2:#4cc08a;--t3:#a98be6;--t4:#9aa1ab;--t5:#3cbfc4;--t6:#e27bb8;
   --h0:#55b8e8;--h1:#ea7084;--h2:#6cc266;--h3:#8a857c;color-scheme:dark;}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
@@ -128,7 +128,7 @@ footer{font-size:12px;color:var(--muted)}
   <div class="controls">
     <input id="q" type="search" placeholder="Search a name, organization or topic" aria-label="Search participants">
     <select id="f-att" aria-label="Attendance"><option value="">In person and online</option><option value="In-Person">In person only</option><option value="Virtual">Online only</option></select>
-    <select id="f-type" aria-label="Organization type"><option value="">All organization types</option><option>Innovator</option><option>Tech company / frontier lab</option><option>Funder</option><option>Corporate</option><option>Other</option></select>
+    <select id="f-type" aria-label="Organization type"><option value="">All organization types</option><option>Innovator</option><option>Tech company / frontier lab</option><option>Funder</option><option>Corporate</option><option>Network &amp; Support Provider</option><option>Academia</option><option>Other</option></select>
     <select id="f-theme" aria-label="Main theme"><option value="">All themes</option><option>Education</option><option>Health</option><option>Nature</option><option>Cross-cutting</option></select>
     <label class="check"><input id="names" type="checkbox"> Show all names</label>
     <button id="reset" type="button">Reset</button>
@@ -148,7 +148,7 @@ footer{font-size:12px;color:var(--muted)}
   </div>
 
   <div class="legend">
-    <div><strong>Organization type</strong><span><i class="sw" style="background:var(--t0)"></i>Innovator</span><span><i class="sw" style="background:var(--t1)"></i>Tech company / frontier lab</span><span><i class="sw" style="background:var(--t2)"></i>Funder</span><span><i class="sw" style="background:var(--t3)"></i>Corporate</span><span><i class="sw" style="background:var(--t4)"></i>Other</span></div>
+    <div><strong>Organization type</strong><span><i class="sw" style="background:var(--t0)"></i>Innovator</span><span><i class="sw" style="background:var(--t1)"></i>Tech company / frontier lab</span><span><i class="sw" style="background:var(--t2)"></i>Funder</span><span><i class="sw" style="background:var(--t3)"></i>Corporate</span><span><i class="sw" style="background:var(--t5)"></i>Network &amp; support provider</span><span><i class="sw" style="background:var(--t6)"></i>Academia</span><span><i class="sw" style="background:var(--t4)"></i>Other</span></div>
     <div><strong>Attendance</strong><span><i class="sw dot"></i>In person (filled dot)</span><span><i class="sw ring"></i>Online (dashed ring)</span></div>
     <div><strong>Issue areas by theme</strong><span><i class="sw sq" style="background:var(--h0)"></i>Education</span><span><i class="sw sq" style="background:var(--h1)"></i>Health</span><span><i class="sw sq" style="background:var(--h2)"></i>Nature</span><span><i class="sw sq" style="background:var(--h3)"></i>Cross-cutting</span></div>
   </div>
@@ -160,7 +160,7 @@ footer{font-size:12px;color:var(--muted)}
   <details>
     <summary>How the mapping was made</summary>
     <div class="method">
-      <p>Source: the workshop participant list of 5 December 2026 (73 rows, one duplicate removed). Organization types follow five groups: innovator, tech company or frontier lab, funder, corporate and other (academia, networks, Forum communities, host side).</p>
+      <p>Source: the updated workshop participant list (80 rows, one duplicate removed), participant mapping v4 of 8 December 2026. Organization types follow seven groups: innovator, tech company or frontier lab, funder, corporate, network and support provider, academia, and other (Forum communities).</p>
       <p>Each person has one main theme (Education, Health, Nature or Cross-cutting) and one of thirteen issue areas, each with at least two people. Personal focus describes what the individual works on, which can differ from their organization's type. Research drew on the Schwab Foundation community mapping, the workshop programme, Foundation reports and public web sources. For about ten people the focus is inferred from title and organization only.</p>
     </div>
   </details>
@@ -171,10 +171,11 @@ footer{font-size:12px;color:var(--muted)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 function start(DATA){
-const TYPES=['Innovator','Tech company / frontier lab','Funder','Corporate','Other'];
+const TYPES=['Innovator','Tech company / frontier lab','Funder','Corporate','Network & Support Provider','Academia','Other'];
+const TCOL={'Innovator':0,'Tech company / frontier lab':1,'Funder':2,'Corporate':3,'Network & Support Provider':5,'Academia':6,'Other':4};
 const THEMES=['Education','Health','Nature','Cross-cutting'];
 const CATS=[['Education','Schools & learning systems'],['Education','Youth skills & employment'],['Health','Health care access'],['Health','Digital health & health information'],['Nature','Land, forests & supply chains'],['Nature','Clean energy & climate finance'],['Cross-cutting','Economic inclusion & livelihoods'],['Cross-cutting','Rights, safety & social protection'],['Cross-cutting','Digital inclusion & platforms'],['Cross-cutting','Responsible AI & governance'],['Cross-cutting','AI & tech capacity for the sector'],['Cross-cutting','Impact capital & measurement'],['Cross-cutting','Social economy ecosystems & research']];
-const tColor=t=>`var(--t${Math.max(0,TYPES.indexOf(t))})`;
+const tColor=t=>`var(--t${TCOL[t]??4})`;
 const hColor=th=>`var(--h${Math.max(0,THEMES.indexOf(th))})`;
 const S={q:'',att:'',type:'',theme:'',names:false,sel:null};
 const $=id=>document.getElementById(id);
